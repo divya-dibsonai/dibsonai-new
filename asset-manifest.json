@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/dibsonai-new/static/css/main.e6c13ad2.css",
+    "main.js": "/dibsonai-new/static/js/main.bd2a4a2a.js",
+    "static/js/453.c664610e.chunk.js": "/dibsonai-new/static/js/453.c664610e.chunk.js",
+    "static/media/profile.png": "/dibsonai-new/static/media/profile.5f4eb88d2cbd6bd6dd12.png",
+    "static/media/logo.jpg": "/dibsonai-new/static/media/logo.b9e51ebba0545204818f.jpg",
+    "index.html": "/dibsonai-new/index.html",
+    "main.e6c13ad2.css.map": "/dibsonai-new/static/css/main.e6c13ad2.css.map",
+    "main.bd2a4a2a.js.map": "/dibsonai-new/static/js/main.bd2a4a2a.js.map",
+    "453.c664610e.chunk.js.map": "/dibsonai-new/static/js/453.c664610e.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e6c13ad2.css",
+    "static/js/main.bd2a4a2a.js"
+  ]
+}
