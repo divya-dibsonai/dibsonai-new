@@ -1,0 +1,65 @@
+.App {
+  text-align: center;
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.App-link {
+  color: #61dafb;
+}
+
+@keyframes App-logo-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Mobile Overrides ─────────────────────────────────────────── */
+@media (max-width: 680px) {
+
+  /* Contact form: 2-col grid → single column */
+  .contact-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Student detail page: 2-col grid → single column */
+  .student-detail-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Tutor dashboard stats row → wrap */
+  .tutor-stats-row {
+    flex-wrap: wrap !important;
+  }
+
+  /* General section padding reduction */
+  section {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  /* Footer padding */
+  footer {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+}
