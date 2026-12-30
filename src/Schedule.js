@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { collection, getDocs, doc, writeBatch, increment, query, where } from "firebase/firestore";
+import { collection, getDocs, doc, writeBatch, increment, updateDoc, query, where } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { PALETTE } from "./Students";
 
@@ -127,13 +127,26 @@ export default function Schedule({ students, setStudents, summary }) {
     </>;
   };
 
+  const soon = c => c.status === "scheduled" && Date.parse(c.start) > Date.now() && Date.parse(c.start) - Date.now() <= 4 * 36e5;
+  const reminder = c => {
+    const s = find(c.studentId);
+    if (!s || c.status !== "scheduled" || Date.parse(c.start) <= Date.now()) return null;
+    const phone = (s.parentPhone || "").replace(/\D/g, "");
+    if (!phone) return <small>Add the parent’s number under Students → Edit to send reminders.</small>;
+    const text = `Reminder: ${s.name}'s DibsOnAI class is on ${fmt(c.start, zone(s.id))} (${zone(s.id)} time).`;
+    return <>
+      <a onClick={e => { e.stopPropagation(); updateDoc(doc(db, "classes", c.id), { remindedAt:new Date().toISOString() }).then(refresh).catch(x => setMsg("Could not record the reminder: " + x.message)); }} style={{ ...(soon(c) && !c.remindedAt ? btn : alt), textDecoration:"none", display:"inline-block" }} href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">{c.remindedAt ? "Send again" : "Send reminder"}</a>
+      {c.remindedAt ? <small>✓ Reminder opened {fmt(c.remindedAt, IST)}</small> : soon(c) && <b style={{ color:"#C2185B" }}>Due now</b>}
+    </>;
+  };
+
   const row = c => (
     <div key={c.id} style={{ ...card, padding:12, borderLeft:`8px solid ${colour(c.studentId)}`, background:colour(c.studentId) + "14" }}>
       <div onClick={() => setOpen(open === c.id ? null : c.id)} style={{ cursor:"pointer", display:"flex", justifyContent:"space-between", gap:8 }}>
         <span><i style={{ display:"inline-block", width:12, height:12, borderRadius:6, marginRight:8, background:colour(c.studentId) }} /><b>{fmt(c.start, IST)}</b> · {c.studentName}</span>
         <span>{c.status !== "scheduled" ? c.status : over(c) ? "Mark attendance ▾" : "▾"}</span>
       </div>
-      {c.status === "scheduled" && <div style={{ marginTop:8 }}>{join(link(c), colour(c.studentId))}</div>}
+      {c.status === "scheduled" && <div style={{ marginTop:8 }}>{join(link(c), colour(c.studentId))}{reminder(c)}</div>}
       {open === c.id && <div style={{ marginTop:10 }}>
         {zone(c.studentId) !== IST && <p>{fmt(c.start, zone(c.studentId))} for the student</p>}
         {c.status !== "scheduled" ? <button style={alt} disabled={busy} onClick={() => mark(c, "scheduled", false)}>Undo</button> : <>
@@ -173,7 +186,7 @@ export default function Schedule({ students, setStudents, summary }) {
   })();
 
   const scheduled = list.filter(c => c.status === "scheduled");
-  const today = scheduled.filter(c => over(c) || ymd(c.start, IST) === ymd(Date.now(), IST));
+  const today = scheduled.filter(c => over(c) || soon(c) || ymd(c.start, IST) === ymd(Date.now(), IST));
   return (
     <div style={{ maxWidth:900 }}>
       <h2>{summary ? "Today" : "Calendar"}</h2>
