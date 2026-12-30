@@ -15,7 +15,7 @@ export const PALETTE = ["#FF2E93","#5B0BFF","#0077FF","#2E8B00","#C2185B","#D354
 const ZONES = Intl.supportedValuesOf("timeZone");
 const EMPTY = { name:"", email:"", password:"", parentName:"", parentPhone:"+", timeZone:"Asia/Kolkata", course:COURSES[0], level:"Beginner", learningPath:[], totalClasses:12, sessions:0, active:true, courses:[], age:"", grade:"", school:"", location:"", parentEmail:"", goals:"", meetingLink:"", calColor:"", emoji:"🚀" };
 const box = { display:"block", width:"100%", boxSizing:"border-box", padding:10, margin:"4px 0 12px", borderRadius:10, border:"2px solid #1F0056", font:"inherit" };
-const btn = { background:"#FF2E93", color:"#fff", border:0, borderRadius:20, padding:"10px 20px", fontWeight:800, cursor:"pointer", marginRight:8 };
+const btn = { background:"#2563EB", color:"#fff", border:0, borderRadius:20, padding:"10px 20px", fontWeight:800, cursor:"pointer", marginRight:8 };
 
 function Profile({ s }) {
   const [next, setNext] = useState(null);

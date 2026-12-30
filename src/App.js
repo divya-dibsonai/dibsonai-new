@@ -7,6 +7,10 @@ import { auth, db } from "./firebase";
 import Students, { PALETTE } from './Students';
 import StudentDash from './StudentDash';
 import Schedule from './Schedule';
+import Hero from './Hero';
+import Playground from './Playground';
+import Divider from './Divider';
+import { PhotoBand, ContactPhoto } from './Photos';
 import profilePic from './profile.png'; // Make sure the filename matches your actual file
 
 
@@ -37,9 +41,9 @@ document.head.appendChild(css);
 
 /* ── Theme ── */
 const T = {
-  yellow:"#84CC00", orange:"#FF2E93", teal:"#00A8FF",
-  navy:"#1F0056", pink:"#E21BD9", green:"#16C60C",
-  purple:"#5B0BFF", bg:"#F4FBFF", white:"#FFFFFF",
+  yellow:"#06B6D4", orange:"#2563EB", teal:"#6D4AFF",
+  navy:"#1F0056", pink:"#0E7490", green:"#15803D",
+  purple:"#4F46E5", bg:"#FBF9FF", white:"#FFFFFF",
 };
 
 /* ── Auth ── */
@@ -122,10 +126,10 @@ function Nav({ screen, setScreen, session, onLogout }) {
         <div onClick={() => { onLogout(); setScreen("home"); }} style={{ cursor:"pointer", display:"flex", alignItems:"center", gap:12 }}>
           <img src={logo} alt="DibsOnAI Logo" style={{ height:50, width:"auto" }} />
           <div style={{ display:"flex", flexDirection:"column", justifyContent:"center" }}>
-            <span style={{ fontFamily:"'Fredoka One',cursive", fontSize:24, color: scrolled || !isHome ? "#1F0056" : "#FFFFFF", lineHeight:"1.4" }}>
-              Dibs<span style={{ color:"#5B0BFF" }}>On</span>AI
+            <span style={{ fontFamily:"'Fredoka One',cursive", fontSize:24, color: "#1F0056", lineHeight:"1.4" }}>
+              Dibs<span style={{ color:"#6D4AFF" }}>On</span>AI
             </span>
-            <span style={{ fontSize:11, fontWeight:800, color:"#E21BD9", letterSpacing:"0.8px", textTransform:"uppercase" }}>
+            <span style={{ fontSize:11, fontWeight:800, color:"#2563EB", letterSpacing:"0.8px", textTransform:"uppercase" }}>
               DON’T JUST USE AI. BUILD IT.
             </span>
           </div>
@@ -139,11 +143,11 @@ function Nav({ screen, setScreen, session, onLogout }) {
             <div className="nav-links-desktop" style={{ display:"flex", gap:10, alignItems:"center" }}>
               {["courses","about","contact"].map(s => (
                 <a key={s} href={`#${s}`}
-                  style={{ padding:"8px 18px", borderRadius:99, fontSize:14, fontWeight:700, color:"#FFFFFF",
-                    background:"rgba(255,255,255,0.1)", textDecoration:"none", textTransform:"capitalize",
+                  style={{ padding:"8px 18px", borderRadius:99, fontSize:14, fontWeight:700, color:"#1F0056",
+                    background:"#F7FAFF", textDecoration:"none", textTransform:"capitalize",
                     transition:"all 0.3s ease", border:"1px solid rgba(255,255,255,0.2)" }}
                   onMouseEnter={e => { e.target.style.background=T.yellow; e.target.style.color=T.navy; }}
-                  onMouseLeave={e => { e.target.style.background="rgba(255,255,255,0.1)"; e.target.style.color="#FFFFFF"; }}
+                  onMouseLeave={e => { e.target.style.background="#F7FAFF"; e.target.style.color="#1F0056"; }}
                 >{s}</a>
               ))}
             </div>
@@ -153,7 +157,7 @@ function Nav({ screen, setScreen, session, onLogout }) {
           <div className="nav-portal-desktop">
             {session ? (
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <span style={{ fontWeight:700, fontSize:13, color:"#84CC00" }}>
+                <span style={{ fontWeight:700, fontSize:13, color:"#6D4AFF" }}>
                   {session.role === "tutor" ? "🧑‍🏫 Tutor" : `🧒 ${session.student.name}`}
                 </span>
                 <Btn onClick={onLogout} color={T.navy} small>Sign Out</Btn>
@@ -161,7 +165,7 @@ function Nav({ screen, setScreen, session, onLogout }) {
             ) : (
               <div style={{ display:"flex", gap:8 }}>
                 <Btn onClick={() => setScreen("student-login")} color={T.teal} outline small>Student Login 🧒</Btn>
-                <Btn onClick={() => setScreen("tutor-login")} color={"#5B0BFF"} small>Tutor Login 🧑‍🏫</Btn>
+                <Btn onClick={() => setScreen("tutor-login")} color={"#6D4AFF"} small>Tutor Login 🧑‍🏫</Btn>
               </div>
             )}
           </div>
@@ -192,7 +196,7 @@ function Nav({ screen, setScreen, session, onLogout }) {
         {isHome && ["courses","about","contact"].map(s => (
           <a key={s} href={`#${s}`} onClick={() => setMenuOpen(false)}
             style={{ padding:"12px 18px", borderRadius:14, fontSize:15, fontWeight:700,
-              color:"#FFFFFF", background:"rgba(255,255,255,0.08)", textDecoration:"none",
+              color:"#1F0056", background:"rgba(255,255,255,0.08)", textDecoration:"none",
               textTransform:"capitalize", textAlign:"center", border:"1px solid rgba(255,255,255,0.15)" }}
           >{s}</a>
         ))}
@@ -200,7 +204,7 @@ function Nav({ screen, setScreen, session, onLogout }) {
         {/* Auth buttons */}
         {session ? (
           <>
-            <div style={{ textAlign:"center", fontWeight:700, fontSize:14, color:"#84CC00", padding:"8px 0" }}>
+            <div style={{ textAlign:"center", fontWeight:700, fontSize:14, color:"#6D4AFF", padding:"8px 0" }}>
               {session.role === "tutor" ? "🧑‍🏫 Tutor" : `🧒 ${session.student.name}`}
             </div>
             <Btn onClick={() => { onLogout(); setMenuOpen(false); }} color={T.navy} full>Sign Out</Btn>
@@ -208,7 +212,7 @@ function Nav({ screen, setScreen, session, onLogout }) {
         ) : (
           <>
             <Btn onClick={() => { setScreen("student-login"); setMenuOpen(false); }} color={T.teal} outline full>Student Login 🧒</Btn>
-            <Btn onClick={() => { setScreen("tutor-login"); setMenuOpen(false); }} color={"#5B0BFF"} full>Tutor Login 🧑‍🏫</Btn>
+            <Btn onClick={() => { setScreen("tutor-login"); setMenuOpen(false); }} color={"#6D4AFF"} full>Tutor Login 🧑‍🏫</Btn>
           </>
         )}
       </div>
@@ -274,11 +278,11 @@ function CoursesSection() {
   const active = COURSES.find(c => c.title === activeModal);
 
   return (
-    <section id="courses" style={{ background:"#E21BD9", padding:"100px 40px" }}>
+    <section id="courses" style={{ background:"#F7FAFF", padding:"100px 40px" }}>
       <div style={{ maxWidth:1100, margin:"0 auto" }}>
         <div style={{ textAlign:"center", marginBottom:56 }}>
           <div style={{ display:"inline-block", background:T.yellow, color:T.navy, fontFamily:"'Fredoka One',cursive", padding:"6px 20px", borderRadius:99, fontSize:14, marginBottom:14 }}>What We Teach</div>
-          <h2 style={{ fontFamily:"'Fredoka One',cursive", fontSize:"clamp(30px,5vw,50px)", color:T.white }}>Courses Kids <span style={{ color:T.yellow }}>Love</span> 🎉</h2>
+          <h2 style={{ fontFamily:"'Fredoka One',cursive", fontSize:"clamp(30px,5vw,50px)", color:T.navy }}>Courses Kids <span style={{ color:T.pink }}>Love</span> 🎉</h2>
         </div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))", gap:22 }}>
           {COURSES.map((c,i) => (
@@ -351,7 +355,7 @@ function AboutSection() {
   ];
 
   return (
-    <section id="about" style={{ background:T.purple, padding:"100px 40px" }}>
+    <section id="about" style={{ background:"#FFFFFF", padding:"100px 40px" }}>
       <div style={{ maxWidth:1000, margin:"0 auto", display:"flex", gap:56, alignItems:"center", flexWrap:"wrap" }}>
 
         {/* Photo + badges */}
@@ -385,16 +389,16 @@ function AboutSection() {
           </h2>
           <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:16 }}>
             {["🎓 Double Master's","📍 UT Austin, USA","👩‍🏫 13+ Years Teaching","👧 50+ Students"].map(tag => (
-              <span key={tag} style={{ background:"rgba(255,255,255,0.15)", color:T.white, fontSize:12, fontWeight:700, padding:"4px 12px", borderRadius:99 }}>{tag}</span>
+              <span key={tag} style={{ background:"#F7FAFF", color:T.navy, fontSize:12, fontWeight:700, padding:"4px 12px", borderRadius:99 }}>{tag}</span>
             ))}
           </div>
-          <p style={{ color:T.white, fontSize:15, lineHeight:1.8, marginBottom:14 }}>
+          <p style={{ color:T.navy, fontSize:15, lineHeight:1.8, marginBottom:14 }}>
             Engineer, educator, and the person who will make your child say <em>"Coding is actually SO cool."</em> With a Post-Graduate program in AI & ML from the <strong style={{color:T.yellow}}>University of Texas at Austin</strong> and 13+ years of teaching experience, I've had the privilege of watching curious kids transform into confident creators. 🧠
           </p>
-          <p style={{ color:T.white, fontSize:15, lineHeight:1.8, marginBottom:14 }}>
+          <p style={{ color:T.navy, fontSize:15, lineHeight:1.8, marginBottom:14 }}>
             I started DibsOnAI with one belief: <strong style={{color:T.yellow}}>every child deserves to learn like a builder, not a listener.</strong> Schools are great — but they rarely hand kids a problem and say <em>"now go invent the solution."</em> That's exactly what we do here.
           </p>
-          <p style={{ color:T.white, fontSize:15, lineHeight:1.8, marginBottom:22 }}>
+          <p style={{ color:T.navy, fontSize:15, lineHeight:1.8, marginBottom:22 }}>
             We are living through the most significant technological shift in human history. <strong style={{color:T.yellow}}>AI isn't coming — it's already here.</strong> The children of today won't just use these tools — <strong style={{color:T.yellow}}>they will build them.</strong> Every DibsOnAI session ends with something real your child actually made. 🏆
           </p>
           <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginBottom:18 }}>
@@ -402,9 +406,9 @@ function AboutSection() {
               <div key={label} style={{ display:"flex", alignItems:"center", gap:8, background:T.bg, padding:"10px 18px", borderRadius:99, fontWeight:700, fontSize:14, color:T.navy }}>{icon} {label}</div>
             ))}
           </div>
-          <div onClick={() => setShowCreds(true)} style={{ display:"inline-flex", alignItems:"center", gap:8, background:"rgba(255,255,255,0.12)", border:"2px solid rgba(255,255,255,0.25)", color:T.white, padding:"10px 20px", borderRadius:99, fontWeight:700, fontSize:13, cursor:"pointer", transition:"all .2s" }}
+          <div onClick={() => setShowCreds(true)} style={{ display:"inline-flex", alignItems:"center", gap:8, background:"#F7FAFF", border:"2px solid rgba(255,255,255,0.25)", color:T.navy, padding:"10px 20px", borderRadius:99, fontWeight:700, fontSize:13, cursor:"pointer", transition:"all .2s" }}
             onMouseEnter={e=>{ e.currentTarget.style.background="rgba(255,255,255,0.22)"; }}
-            onMouseLeave={e=>{ e.currentTarget.style.background="rgba(255,255,255,0.12)"; }}
+            onMouseLeave={e=>{ e.currentTarget.style.background="#F7FAFF"; }}
           >
             🎓 View Full Credentials & Certifications
           </div>
@@ -464,72 +468,26 @@ function Homepage({ setScreen }) {
   return (
     <div style={{ background:T.bg }}>
       {/* HERO */}
-      <section id="home" style={{ minHeight:"100vh", background:T.navy, display:"flex", alignItems:"center", justifyContent:"center", position:"relative", overflow:"visible", paddingTop:80, paddingBottom:0 }}>
-        {[["-10%","5%",300,T.teal,"0s"],["55%","82%",380,T.pink,"2s"],["75%","15%",260,T.yellow,"1s"]].map(([top,left,size,col,delay],i)=>(
-          <div key={i} style={{ position:"absolute",top,left,width:size,height:size,borderRadius:"50%",background:col,opacity:.13,filter:"blur(50px)",animation:`float 7s ease-in-out ${delay} infinite`,pointerEvents:"none" }}/>
-        ))}
-        {[...Array(18)].map((_,i)=>(
-          <div key={i} style={{ position:"absolute",top:`${10+Math.random()*80}%`,left:`${Math.random()*100}%`,fontSize:`${10+Math.random()*12}px`,opacity:.2,animation:`twinkle ${2+Math.random()*3}s ease-in-out ${Math.random()*2}s infinite`,pointerEvents:"none" }}>✦</div>
-        ))}
+      <Hero setScreen={setScreen} />
+      <Playground />
 
-        <div style={{ textAlign:"center", position:"relative", zIndex:1, padding:"0 24px", maxWidth:820, animation:"slideUp .7s ease both" }}>
-          <div style={{ display:"flex", justifyContent:"center", gap:16, marginBottom:22, fontSize:36 }}>
-            {["🤖","💻","🧠","✨","🚀"].map((e,i)=>(
-              <span key={i} style={{ display:"inline-block", animation:`float 3s ease-in-out ${i*.4}s infinite` }}>{e}</span>
-            ))}
-          </div>
-          <h1 style={{ fontFamily:"'Fredoka One',cursive", fontSize:"clamp(46px,8vw,86px)", color:T.white, lineHeight:1.1, marginBottom:16 }}>
-            Learn <span style={{ color:T.yellow }}>Coding</span> &<br/>
-            <span style={{ color:T.teal }}>AI</span> — The Fun Way!
-          </h1>
-          <p style={{ color:T.pink, fontWeight:800, fontSize:22 }}>Don’t just use AI. Build it.</p>
-          <p style={{ color:"rgba(255,255,255,.72)", fontSize:20, maxWidth:540, margin:"0 auto 36px", fontWeight:600, lineHeight:1.6 }}>
-            Kids aged 6–17 discover the magic of AI & programming through live 1-on-1 sessions that feel like play! 🎮
-          </p>
-          <div style={{ display:"flex", gap:14, justifyContent:"center", flexWrap:"wrap" }}>
-            <a href="#contact">
-              <Btn color={T.yellow} style={{ color:T.navy, fontSize:18 }}>Book a Free Trial 🎯</Btn>
-            </a>
-            <Btn onClick={()=>setScreen("student-login")} color={T.white} outline style={{ color:T.white, borderColor:"rgba(255,255,255,.4)", fontSize:18 }}>Student Login 🔑</Btn>
-          </div>
-          <div style={{ display:"flex", gap:32, justifyContent:"center", marginTop:52, flexWrap:"wrap" }}>
-            {[["50+","Happy Kids"],["4.9★","Rating"],["100%","Fun Guaranteed"]].map(([num,label])=>(
-              <div key={label} style={{ textAlign:"center" }}>
-                <div style={{ fontFamily:"'Fredoka One',cursive", fontSize:30, color:T.yellow }}>{num}</div>
-                <div style={{ color:"rgba(255,255,255,.55)", fontSize:13, fontWeight:600 }}>{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </section>
-
-      {/* WAVE: Hero → Courses */}
-      <svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" style={{ display:"block", marginTop:-2 }}>
-        <path fill="#1F0056" d="M0,0 L1440,0 L1440,35 C1200,65 960,10 720,40 C480,65 240,15 0,40 Z"/>
-        <path fill="#E21BD9" d="M0,40 C240,15 480,65 720,40 C960,10 1200,65 1440,35 L1440,70 L0,70 Z"/>
-      </svg>
 
       {/* COURSES MODAL */}
+      <Divider from="#EEF6FF" to="#F7FAFF" />
       <CoursesSection setScreen={setScreen} />
 
-      {/* WAVE: Courses → About */}
-      <svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" style={{ display:"block", marginTop:-2 }}>
-        <path fill="#E21BD9" d="M0,0 L1440,0 L1440,35 C1200,65 960,10 720,40 C480,65 240,15 0,40 Z"/>
-        <path fill="#5B0BFF" d="M0,40 C240,15 480,65 720,40 C960,10 1200,65 1440,35 L1440,70 L0,70 Z"/>
-      </svg>
 
       {/* ABOUT */}
+      <Divider from="#F7FAFF" to="#FFFFFF" />
+      <PhotoBand />
       <AboutSection />
 
-      {/* WAVE: About → Contact */}
-      <svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" style={{ display:"block", marginTop:-2 }}>
-        <path fill="#5B0BFF" d="M0,0 L1440,0 L1440,25 Q720,55 0,25 Z"/>
-        <path fill="#84CC00" d="M0,25 Q720,55 1440,25 L1440,50 L0,50 Z"/>
-      </svg>
 
       {/* CONTACT */}
-      <section id="contact" style={{ background:T.yellow, padding:"100px 40px" }}>
+      <Divider from="#FFFFFF" to="#EEF6FF" />
+      <section id="contact" style={{ background:"#EEF6FF", padding:"100px 40px" }}>
+        <div className="pb-two">
+        <ContactPhoto />
         <div style={{ maxWidth:660, margin:"0 auto" }}>
           <div style={{ textAlign:"center", marginBottom:44 }}>
             <div style={{ display:"inline-block", background:`${T.pink}18`, color:T.pink, fontFamily:"'Fredoka One',cursive", padding:"6px 20px", borderRadius:99, fontSize:14, marginBottom:14 }}>Let's Connect!</div>
@@ -538,16 +496,13 @@ function Homepage({ setScreen }) {
           </div>
           <ContactForm />
         </div>
+        </div>
       </section>
 
-      {/* WAVE: Contact → Footer */}
-      <svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" style={{ display:"block", marginTop:-2 }}>
-        <path fill="#84CC00" d="M0,0 L1440,0 L1440,25 Q720,55 0,25 Z"/>
-        <path fill="#1F0056" d="M0,25 Q720,55 1440,25 L1440,50 L0,50 Z"/>
-      </svg>
 
 
       {/* FOOTER */}
+      <Divider from="#EEF6FF" to="#1F0056" />
       <footer style={{ background:T.navy, padding:"48px 40px 28px", color:"rgba(255,255,255,.65)" }}>
         <div style={{ maxWidth:1100, margin:"0 auto", display:"flex", justifyContent:"space-between", flexWrap:"wrap", gap:28, marginBottom:28 }}>
 <div>
@@ -556,10 +511,10 @@ function Homepage({ setScreen }) {
     <img src={logo} alt="DibsOnAI Logo" style={{ height: 45, width: "auto" }} />
     
     <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 32, color: T.white }}>
-      Dibs<span style={{ color: "#5B0BFF" }}>On</span>AI
+      Dibs<span style={{ color: "#6D4AFF" }}>On</span>AI
     </span>
   </div>
-  <p style={{ fontSize: 14, maxWidth: 240, lineHeight: 1.6 , color: "#E21BD9",fontWeight: 800,}}>DON’T JUST USE AI. BUILD IT.</p>
+  <p style={{ fontSize: 14, maxWidth: 240, lineHeight: 1.6 , color: "#2563EB",fontWeight: 800,}}>DON’T JUST USE AI. BUILD IT.</p>
   {/* Social Icons */}
   <div style={{ display:"flex", gap:10, marginTop:16 }}>
     {[
@@ -584,7 +539,7 @@ function Homepage({ setScreen }) {
           </div>
           <div>
             <div style={{ fontWeight:800, color:T.white, marginBottom:10 }}>Contact</div>
-            <a href="mailto:dibsonai@gmail.com" style={{ display:"block", fontSize:14, marginBottom:7, color:"rgba(255,255,255,.75)", textDecoration:"none" }}
+            <a href="mailto:infodibsonai@gmail.com" style={{ display:"block", fontSize:14, marginBottom:7, color:"rgba(255,255,255,.75)", textDecoration:"none" }}
               onMouseEnter={e=>e.target.style.color=T.yellow} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,.75)"}>📧 infodibsonai@gmail.com</a>
             <a href="https://wa.me/917217890305" target="_blank" rel="noreferrer" style={{ display:"block", fontSize:14, marginBottom:7, color:"rgba(255,255,255,.75)", textDecoration:"none" }}
               onMouseEnter={e=>e.target.style.color=T.yellow} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,.75)"}>💬 WhatsApp +917217890305</a>
@@ -825,16 +780,16 @@ function TutorDash({ onLogout }) {
 
   return (
     <div style={{ minHeight:"100vh", background:"#FFF8F0", display:"flex", paddingTop:68 }}>
-      <div style={{ position:"fixed", left:0, top:68, width:200, height:"calc(100vh - 68px)", background:`linear-gradient(180deg,${T.navy},#2a1a0e)`, display:"flex", flexDirection:"column", padding:"22px 12px", zIndex:50 }}>
+      <div style={{ position:"fixed", left:0, top:68, width:200, height:"calc(100vh - 68px)", background:"#F7FAFF", display:"flex", flexDirection:"column", padding:"22px 12px", zIndex:50 }}>
         {tabs.map(t=>(
-          <button key={t.id} onClick={()=>{ setTab(t.id); setSel(null); }} style={{ display:"flex", alignItems:"center", gap:9, padding:"11px 14px", borderRadius:12, border:"none", cursor:"pointer", marginBottom:3, background:tab===t.id?`linear-gradient(135deg,${T.orange},${T.pink})`:"transparent", color:tab===t.id?"white":"rgba(255,255,255,.5)", fontWeight:700, fontSize:13, fontFamily:"'Nunito',sans-serif", boxShadow:tab===t.id?`0 4px 14px ${T.orange}55`:"none", transition:"all .2s" }}>
+          <button key={t.id} onClick={()=>{ setTab(t.id); setSel(null); }} style={{ display:"flex", alignItems:"center", gap:9, padding:"11px 14px", borderRadius:12, border:"none", cursor:"pointer", marginBottom:3, background:tab===t.id?`linear-gradient(135deg,${T.orange},${T.pink})`:"transparent", color:tab===t.id?"white":"rgba(31,0,86,0.75)", fontWeight:700, fontSize:13, fontFamily:"'Nunito',sans-serif", boxShadow:tab===t.id?`0 4px 14px ${T.orange}55`:"none", transition:"all .2s" }}>
             <span style={{ fontSize:16 }}>{t.icon}</span>{t.label}
           </button>
         ))}
         <div style={{ marginTop:"auto" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:9, padding:"12px", background:"rgba(255,255,255,.07)", borderRadius:14 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:9, padding:"12px", background:"rgba(91,11,255,0.08)", borderRadius:14 }}>
             <Av i="ME" color={T.orange} size={34} />
-            <div><div style={{ color:T.white, fontWeight:700, fontSize:13 }}>DibsOnAI</div><div style={{ color:"rgba(255,255,255,.4)", fontSize:11 }}>Admin · Tutor</div></div>
+            <div><div style={{ color:T.navy, fontWeight:700, fontSize:13 }}>DibsOnAI</div><div style={{ color:"rgba(31,0,86,0.75)", fontSize:11 }}>Admin · Tutor</div></div>
           </div>
         </div>
       </div>

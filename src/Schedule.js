@@ -17,7 +17,7 @@ export function toUtc(date, time, z, days = 0) {
 }
 const card = { background:"#fff", borderRadius:16, padding:16, marginBottom:10, boxShadow:"0 2px 10px #1F005614" };
 const inp = { padding:9, borderRadius:10, border:"1px solid #1F005655", font:"inherit", margin:"0 8px 8px 0" };
-const btn = { background:"#FF2E93", color:"#fff", border:0, borderRadius:20, padding:"8px 16px", fontWeight:800, cursor:"pointer", margin:"0 8px 6px 0" };
+const btn = { background:"#2563EB", color:"#fff", border:0, borderRadius:20, padding:"8px 16px", fontWeight:800, cursor:"pointer", margin:"0 8px 6px 0" };
 const alt = { ...btn, background:"#EEF0FF", color:"#1F0056" };
 const load = async q => (await getDocs(q)).docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => a.start.localeCompare(b.start));
 const over = c => Date.parse(c.start) + 36e5 < Date.now();
@@ -136,7 +136,7 @@ export default function Schedule({ students, setStudents, summary }) {
     const text = `Reminder: ${s.name}'s DibsOnAI class is on ${fmt(c.start, zone(s.id))} (${zone(s.id)} time).`;
     return <>
       <a onClick={e => { e.stopPropagation(); updateDoc(doc(db, "classes", c.id), { remindedAt:new Date().toISOString() }).then(refresh).catch(x => setMsg("Could not record the reminder: " + x.message)); }} style={{ ...(soon(c) && !c.remindedAt ? btn : alt), textDecoration:"none", display:"inline-block" }} href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">{c.remindedAt ? "Send again" : "Send reminder"}</a>
-      {c.remindedAt ? <small>✓ Reminder opened {fmt(c.remindedAt, IST)}</small> : soon(c) && <b style={{ color:"#C2185B" }}>Due now</b>}
+      {c.remindedAt ? <small>✓ Reminder opened {fmt(c.remindedAt, IST)}</small> : soon(c) && <b style={{ color:"#1D4ED8" }}>Due now</b>}
     </>;
   };
 
@@ -164,7 +164,7 @@ export default function Schedule({ students, setStudents, summary }) {
     const s = find(form.studentId);
     const z = zone(s.id);
     return (
-      <div style={{ ...card, border:"3px solid #FF2E93" }}>
+      <div style={{ ...card, border:"3px solid #2563EB" }}>
         <h3>{form.kind === "weekly" ? "Weekly plan" : form.id ? "Reschedule" : "Add one class"}: {s.name}</h3>
         {form.kind === "one" ? <>
           <input style={inp} type="date" value={form.date} onChange={e => set({ date:e.target.value })} />
@@ -215,7 +215,7 @@ export default function Schedule({ students, setStudents, summary }) {
   );
 }
 
-export function MyClasses({ timeZone, color = "#FF2E93" }) {
+export function MyClasses({ timeZone, color = "#2563EB" }) {
   const [list, setList] = useState(null);
   const z = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   useEffect(() => {
