@@ -3,6 +3,7 @@ import { initializeApp, getApps } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from "firebase/auth";
 import { collection, getDocs, doc, setDoc, query, where, writeBatch } from "firebase/firestore";
 import { auth, db } from "./firebase";
+import { MAIL_URL } from "./config";
 
 const MODULES = {
   Beginner: "Coding Fundamentals,App Development,Game Development,Scientific Exploration,Codimath,3D Modelling,Design Thinking,HTML & CSS,Microbit,Computational Thinking",
@@ -61,6 +62,7 @@ export default function Students({ students, setStudents }) {
   async function save() {
     const phone = f.parentPhone.replace(/[\s-]/g, "");
     if (!f.name.trim()) return setMsg("Enter the student’s name.");
+    if (!f.id && !/^\S+@\S+\.\S+$/.test(f.parentEmail)) return setMsg("Enter the parent’s email for the welcome message.");
     if (!/^\+\d{8,15}$/.test(phone)) return setMsg("Enter the parent’s number with country code, such as +447700900123.");
     setBusy(true); setMsg("");
     try {
@@ -75,7 +77,7 @@ export default function Students({ students, setStudents }) {
       const { password, id: _, ...data } = f;
       const total = Number(f.totalClasses) || 0, done = Number(f.sessions) || 0;
       await setDoc(doc(db, "students", id), {
-        color:"#E21BD9", streak:0, completedIdx:0, milestones:[], homework:[],
+        streak:0, completedIdx:0, milestones:[], homework:[],
         ...data,
         course: f.courses.join(", ") || f.course,
         calColor: f.calColor || PALETTE[students.length % PALETTE.length],
@@ -91,10 +93,24 @@ export default function Students({ students, setStudents }) {
       const snap = await getDocs(collection(db, "students"));
       setStudents(snap.docs.map(d => ({ ...d.data(), id:d.id })));
       setF(null); setMsg("Saved.");
+      if (!f.id) await welcome({ ...data, id, parentPhone:phone, totalClasses:total, course:f.courses.join(", ") || f.course }, password);
     } catch (e) {
       setMsg("Could not save: " + e.message);
     }
     setBusy(false);
+  }
+
+  async function welcome(student, password) {
+    try {
+      if (!MAIL_URL) throw new Error("email is not set up yet");
+      const res = await fetch(MAIL_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify({ idToken:await auth.currentUser.getIdToken(), student, password }) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error);
+      const welcomeSentAt = new Date().toISOString();
+      await setDoc(doc(db, "students", student.id), { welcomeSentAt }, { merge:true });
+      setStudents(all => all.map(x => x.id === student.id ? { ...x, welcomeSentAt } : x));
+      setMsg("Saved. Welcome email sent to " + student.parentEmail);
+    } catch (e) { setMsg("Student saved, but the welcome email was not sent: " + e.message); }
   }
 
   async function reset() {
@@ -125,7 +141,7 @@ export default function Students({ students, setStudents }) {
       {students.map((s, i) => (
         <div key={s.id || i} style={{ borderLeft:`8px solid ${s.color}`, background:s.color + "14", borderRadius:16, padding:16, marginBottom:10 }}>
           <b>{s.name}</b> · {s.course} · {s.level} · {s.sessions} done, {Math.max(0, (s.totalClasses || 0) - s.sessions)} left{s.active === false ? " · Paused" : ""}
-          <div style={{ marginTop:8 }}><button style={btn} disabled={!s.id} onClick={() => { setF({ ...EMPTY, ...s, calColor:s.color, courses:s.courses || (s.course ? [s.course] : []) }); setSure(false); setMsg(""); }}>Edit</button><button style={btn} disabled={!s.id} onClick={() => setView(view === s.id ? null : s.id)}>{view === s.id ? "Hide profile" : "View profile"}</button></div>
+          <div style={{ marginTop:8 }}><button style={btn} disabled={!s.id} onClick={() => { setF({ ...EMPTY, ...s, calColor:s.color, courses:s.courses || (s.course ? [s.course] : []) }); setSure(false); setMsg(""); }}>Edit</button><button style={btn} disabled={!s.id} onClick={() => setView(view === s.id ? null : s.id)}>{view === s.id ? "Hide profile" : "View profile"}</button>{s.parentEmail && !s.welcomeSentAt && <button style={btn} onClick={() => welcome(s)}>Send welcome email</button>}</div>
           {view === s.id && <Profile s={s} />}
         </div>
       ))}
